@@ -1,0 +1,48 @@
+# Pack 1346 tools and runbooks
+
+Pack 1346 is a youth organization. Committee volunteers turn over as their
+children age out of the program. Build tools and write procedures that an
+incoming volunteer can use without relying on the outgoing volunteer to
+explain how the pack operates.
+
+## Repository responsibilities
+
+- [pack-tools](https://github.com/pack1346fairview/pack-tools) holds scripts,
+  AI agent instructions, and the bootstrap guide.
+- [pack-1346-runbooks](https://github.com/pack1346fairview/pack-1346-runbooks)
+  holds human-facing documentation in Markdown. Put committee role handoffs,
+  event checklists, and operating procedures there. Write them for the
+  volunteer who will do the work.
+- [scouts-cli](https://github.com/erickolb/scouts-cli) is a dependency of
+  `pack-tools`. Use it for Scoutbook Plus operations it already supports.
+  Read its setup and usage instructions before invoking it.
+
+## Agent bootstrap
+
+Build `pack-tools` so it can be used as an AI skill across platforms.
+`BOOTSTRAP.md` is the shared entry point for volunteers and agents. Its
+human-facing instructions should tell a volunteer to copy the document URL,
+create a new project space in their preferred AI tool, and give the URL to
+their agent.
+
+The guide should then tell the agent which repositories and instructions to
+read, how to install and verify dependencies, and when the volunteer needs
+to complete an interactive step. Support both Windows and macOS. Check for
+Python, Git, and other prerequisites before relying on them. Give concrete
+instructions for installing missing components and verifying setup on each
+operating system. If the agent cannot run commands on the volunteer's
+computer, give the volunteer the commands to run there.
+
+## Every workflow must work without AI
+
+A volunteer must be able to complete every supported operation without an AI
+account, an AI tool, or a model. For every agent workflow, provide a complete
+human-operated path using `scouts-cli`, Python, or another convenient runtime.
+Document any steps the volunteer performs directly, such as signing in,
+reviewing proposed changes, or confirming a send. Have the agent invoke
+the same scripts and follow the same procedures a volunteer would use.
+
+In the relevant runbook, document prerequisites, permissions, required
+inputs, copyable commands for Windows and macOS, expected results, and
+recovery steps for common failures. Verify that a volunteer can complete
+the workflow from those instructions alone before treating it as ready.
