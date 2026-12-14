@@ -8,7 +8,8 @@ explain how the pack operates.
 ## Repository responsibilities
 
 - [pack-tools](https://github.com/pack1346fairview/pack-tools) holds scripts,
-  AI agent instructions, and the bootstrap guide.
+  AI agent instructions, the bootstrap guide, and volunteer guides for setting
+  up and using the tools. Keep the volunteer tool guides in `docs/`.
 - [pack-1346-runbooks](https://github.com/pack1346fairview/pack-1346-runbooks)
   holds human-facing documentation in Markdown. Put committee role handoffs,
   event checklists, and operating procedures there. Write them for the
@@ -57,7 +58,7 @@ For Scouts CLI troubleshooting and youth roster requests, follow the
 Scoutbook unit from [scoutbook-unit.json](scoutbook-unit.json) in the active
 checkout so forks can use their own unit.
 
-In the relevant runbook, document prerequisites, permissions, required
+In the relevant tool guide, document prerequisites, permissions, required
 inputs, copyable commands for Windows and macOS, expected results, and
 recovery steps for common failures. Verify that a volunteer can complete
 the workflow from those instructions alone before treating it as ready.

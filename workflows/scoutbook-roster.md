@@ -1,6 +1,6 @@
 # Diagnose Scouts CLI and fetch a youth roster
 
-Use this workflow for Scoutbook roster requests and Scouts CLI troubleshooting. Run commands from the Scouts CLI checkout using the Python interpreter from its virtual environment. The [setup guide](https://github.com/pack1346fairview/pack-1346-runbooks/blob/main/docs/scouts-cli-setup.md) gives the Windows and macOS commands. Command examples below use `scouts` as shorthand for invoking that script with the selected interpreter.
+Use this workflow for Scoutbook roster requests and Scouts CLI troubleshooting. Run commands from the Scouts CLI checkout using the Python interpreter from its virtual environment. The [setup guide](../docs/scouts-cli-setup.md) gives the Windows and macOS commands. Command examples below use `scouts` as shorthand for invoking that script with the selected interpreter.
 
 ## Diagnose readiness and authentication
 
@@ -24,7 +24,7 @@ The current CLI youth and adult roster outputs omit renewal status. `scouts prof
 
 Exclude inactive and opted-out members from downstream Pack 1346 activities by default. Include them when the volunteer requests a raw roster, a review of excluded members, or another task that explicitly includes them. Label raw and filtered counts clearly. For another unit, use that unit’s documented membership rules.
 
-Volunteers can use the same commands directly by following the [youth roster runbook](https://github.com/pack1346fairview/pack-1346-runbooks/blob/main/docs/scoutbook-youth-roster.md).
+Volunteers can use the same commands directly by following the [youth roster guide](../docs/scoutbook-youth-roster.md).
 
 ## Build the whole-pack email list
 

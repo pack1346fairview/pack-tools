@@ -8,13 +8,13 @@ For Scoutbook Plus tasks, use your Windows PC or Mac and a workspace that can ru
 
 ## Set up without an AI agent
 
-Follow the [Scouts CLI setup guide](https://github.com/pack1346fairview/pack-1346-runbooks/blob/main/docs/scouts-cli-setup.md) on your Windows PC or Mac. For committee handoffs, event checklists, and other operating procedures, see the [Pack 1346 runbooks](https://github.com/pack1346fairview/pack-1346-runbooks).
+Follow the [Scouts CLI setup guide](docs/scouts-cli-setup.md) on your Windows PC or Mac. For committee handoffs, event checklists, and other operating procedures, see the [Pack 1346 runbooks](https://github.com/pack1346fairview/pack-1346-runbooks).
 
 ## Instructions for the agent
 
 1. Locate or clone [pack-tools](https://github.com/pack1346fairview/pack-tools). Read its README, any applicable AGENTS.md files, and the instructions for the requested task.
 2. Open the [Pack 1346 runbooks](https://github.com/pack1346fairview/pack-1346-runbooks) and read the procedures relevant to the volunteer's task. Tell the volunteer if any required guidance is unavailable.
-3. Locate or clone [scouts-cli](https://github.com/erickolb/scouts-cli). Verify the source before reusing an existing checkout. Read its README and any applicable AGENTS.md files. Follow the [Scouts CLI setup guide](https://github.com/pack1346fairview/pack-1346-runbooks/blob/main/docs/scouts-cli-setup.md) for the volunteer's operating system to check for missing prerequisites, install the CLI dependencies, and verify that the CLI runs.
+3. Locate or clone [scouts-cli](https://github.com/erickolb/scouts-cli). Verify the source before reusing an existing checkout. Read its README and any applicable AGENTS.md files. Follow the [Scouts CLI setup guide](docs/scouts-cli-setup.md) for the volunteer's operating system to check for missing prerequisites, install the CLI dependencies, and verify that the CLI runs.
 4. If the volunteer wants to connect Scoutbook Plus, have them complete sign-in in Chrome. Follow the [Scoutbook roster workflow](workflows/scoutbook-roster.md) for authentication diagnostics and unit verification. Use the configured unit in `scoutbook-unit.json` unless the volunteer explicitly requests another. Fetch the roster when requested.
 
 If you lack repository access, a local shell, or an interactive browser, tell the volunteer what is missing and direct them to the corresponding step in the setup guide. Keep authentication material and member records out of shared project files and Git.
