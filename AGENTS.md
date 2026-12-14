@@ -17,6 +17,16 @@ explain how the pack operates.
   `pack-tools`. Use it for Scoutbook Plus operations it already supports.
   Read its setup and usage instructions before invoking it.
 
+## Organization-neutral documentation and configuration
+
+Write reusable documentation for volunteers and agents in any unit. Refer to
+“your unit” or “the configured unit” and use placeholders for unit names,
+numbers, and identifiers in commands. Put organization-specific values in
+editable configuration, such as `scoutbook-unit.json` for Scoutbook unit
+selection. Document where a volunteer can change those values in their clone
+or fork. Describe local operating rules conditionally so volunteers can apply
+their own unit’s practices.
+
 ## Agent bootstrap
 
 Build `pack-tools` so it can be used as an AI skill across platforms.
@@ -41,6 +51,11 @@ human-operated path using `scouts-cli`, Python, or another convenient runtime.
 Document any steps the volunteer performs directly, such as signing in,
 reviewing proposed changes, or confirming a send. Have the agent invoke
 the same scripts and follow the same procedures a volunteer would use.
+
+For Scouts CLI troubleshooting and youth roster requests, follow the
+[Scoutbook roster workflow](workflows/scoutbook-roster.md). Read the
+Scoutbook unit from [scoutbook-unit.json](scoutbook-unit.json) in the active
+checkout so forks can use their own unit.
 
 In the relevant runbook, document prerequisites, permissions, required
 inputs, copyable commands for Windows and macOS, expected results, and
