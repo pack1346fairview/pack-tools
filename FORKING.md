@@ -1,0 +1,18 @@
+# Using these tools for another unit
+
+This repository comes configured for Pack 1346 so its volunteers can get started using the unit's existing services. If you fork it for another unit, update the organization-specific settings before using the tools with live accounts.
+
+## Configure your fork
+
+1. Fork this repository in GitHub and clone your fork locally. Keep the checkout alongside the `scouts-cli` checkout as described in the [bootstrap guide](BOOTSTRAP.md).
+2. Edit [scoutbook-unit.json](scoutbook-unit.json). Set `unitType` and `unitNumber` to your unit's values. Clear `orgGuid` or set it to your own verified Scoutbook organization GUID. Set `excludeYouthWithoutDen` according to your unit's membership practices.
+3. Edit [brevo.json](brevo.json). Set `listId` to the numeric ID of the announcement list in your own Brevo account. Configure the list name, verified sender, and reply-to address in Brevo's list settings. The tools can retrieve the list name by ID. When creating a campaign through the API, select an active verified sender from the account and let the list's configured sender and reply-to settings take precedence.
+
+Generate a key for your own Brevo account and follow the [Brevo setup guide](docs/brevo-setup.md) to store it in the local ignored `.env` file or process environment as `BREVO_API_KEY`. Commit only the non-secret settings above.
+
+4. Update the Pack 1346 repository links and introductory text in the `README.md`, `BOOTSTRAP.md`, and `AGENTS.md` files to point to your fork and your own unit's operational documentation.
+5. Follow the bootstrap guide and validate Scoutbook and Brevo access for your unit before using any workflow that updates a roster or sends an announcement. Follow your unit's subscription and consent practices.
+
+## Keeping your fork up to date
+
+When you merge changes from the upstream repository, review the organization-specific configuration files and retain your unit's values. Commit local configuration separately from workflow changes so you can resolve configuration conflicts easily.

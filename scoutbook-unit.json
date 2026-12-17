@@ -1,5 +1,6 @@
 {
   "unitType": "Pack",
   "unitNumber": "1346",
-  "orgGuid": null
+  "orgGuid": null,
+  "excludeYouthWithoutDen": true
 }

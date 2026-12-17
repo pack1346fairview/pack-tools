@@ -1,0 +1,4 @@
+{
+  "_comment": "listId is the List ID number of the pack-wide announcement list in your unit's Brevo account. Find it under CRM > Contacts > Lists.",
+  "listId": 4
+}

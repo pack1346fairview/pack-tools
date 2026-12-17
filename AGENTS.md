@@ -22,11 +22,13 @@ explain how the pack operates.
 
 Write reusable documentation for volunteers and agents in any unit. Refer to
 “your unit” or “the configured unit” and use placeholders for unit names,
-numbers, and identifiers in commands. Put organization-specific values in
-editable configuration, such as `scoutbook-unit.json` for Scoutbook unit
-selection. Document where a volunteer can change those values in their clone
-or fork. Describe local operating rules conditionally so volunteers can apply
-their own unit’s practices.
+numbers, and identifiers in commands. Commit Pack 1346's non-secret settings
+in organization-specific configuration files, such as `scoutbook-unit.json`
+and `brevo.json`, so its committee members can use the tools with minimal
+setup. Keep credentials and API keys in local secret storage. Keep
+[FORKING.md](FORKING.md) current with every configuration file and value that
+another unit needs to replace. Describe local operating rules conditionally
+so volunteers can apply their own unit’s practices.
 
 ## Agent bootstrap
 

@@ -16,7 +16,7 @@ After installing Git or Python, open a fresh PowerShell or Terminal window and r
 
 ## 2. Download Scouts CLI
 
-Open PowerShell or Terminal in the folder where you want to keep your pack tools. Run these commands on either platform. If you already cloned the official repository, open that checkout and continue to step 3.
+Open PowerShell or Terminal in the folder where you keep your `pack-tools` checkout and its sibling repositories. Run these commands on either platform so `scouts-cli` and `pack-tools` are side by side. If you already cloned the official repository there, open that checkout and continue to step 3.
 
 ```text
 git clone https://github.com/erickolb/scouts-cli.git
@@ -75,4 +75,4 @@ Use your own Scouting America account with the access assigned to your pack role
 
 Setup is complete when the CLI reports an active session and the organization list includes your unit. These checks leave Scoutbook records unchanged. If sign-in fails, verify that you can sign in to [Scoutbook Plus](https://advancements.scouting.org/) in Chrome, then retry the CLI sign-in. If sign-in succeeds but your unit is missing, ask the person who manages Scoutbook access for your unit to confirm that your account has the access required for your role.
 
-To fetch your unit’s youth roster, follow the [youth roster guide](scoutbook-youth-roster.md). For more commands and troubleshooting, see the [Scouts CLI README](https://github.com/erickolb/scouts-cli).
+To check roster counts, export CSVs, or renew a session, follow the [roster and email export guide](scoutbook-youth-roster.md). For more Scouts CLI commands and troubleshooting, see the [Scouts CLI README](https://github.com/erickolb/scouts-cli).
