@@ -6,5 +6,7 @@
   "missingRenewalStatus": "exclude",
   "includeDenChiefs": true,
   "includeExecutiveOfficerInCommittee": false,
-  "includeExecutiveOfficerInWholePack": true
+  "includeExecutiveOfficerInWholePack": true,
+  "includeUnitScouterReserveInCommittee": false,
+  "includeUnitScouterReserveInWholePack": false
 }

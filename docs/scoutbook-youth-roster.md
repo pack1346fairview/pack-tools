@@ -48,7 +48,14 @@ Create a private folder outside your Git checkouts. Replace the example folder p
 | `whole-pack-email-roster.csv` | Active leader emails, active youth emails, and all guardian emails linked to active youth. Shared addresses appear once with the associated names. |
 | `inactive-members.csv` | Names, direct emails, and reasons for inactive members and members pending renewal verification. A blank email means the roster has no direct address. |
 
-Set `includeExecutiveOfficerInCommittee` and `includeExecutiveOfficerInWholePack` in `scoutbook-unit.json` to control whether active adults holding an Executive Officer position appear in each roster. Both settings accept `true` or `false`. An Executive Officer excluded from the whole-pack email roster as a leader may still be included through an independent eligible guardian relationship. These settings do not change active membership status.
+Use these independent settings in `scoutbook-unit.json` to control active adult inclusion by position. Each setting accepts `true` or `false`.
+
+| Position | Committee roster setting | Whole-pack email roster setting |
+| --- | --- | --- |
+| Executive Officer | `includeExecutiveOfficerInCommittee` | `includeExecutiveOfficerInWholePack` |
+| Unit Scouter Reserve | `includeUnitScouterReserveInCommittee` | `includeUnitScouterReserveInWholePack` |
+
+An adult holding a position whose setting is `false` is excluded from that roster as a leader, even if the adult holds other positions. Their email may still qualify through an independent eligible guardian relationship. These settings do not change active membership status.
 
 Both roster commands check renewal status on current registrations for the selected unit. A status of **Opted Out** excludes a youth or adult from active counts and lists. Youth without a den are also excluded when that rule is enabled. Members with missing or unusable renewal status are excluded or flagged as pending according to `missingRenewalStatus`, unless another rule already excludes them. For a raw roster, use Scoutbook Plus or the [Scouts CLI roster commands](https://github.com/erickolb/scouts-cli#quick-start).
 

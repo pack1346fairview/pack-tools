@@ -132,8 +132,21 @@ def roster(client, guid, config):
     return groups
 
 
-def is_executive_officer(member):
-    return any(text(position.get("position")).casefold() == "executive officer" for position in member.get("positions") or [])
+ADULT_POSITION_SETTINGS = {
+    "executive officer": "includeExecutiveOfficerIn",
+    "unit scouter reserve": "includeUnitScouterReserveIn",
+}
+
+
+def adults_for_roster(adults, config, roster_name):
+    excluded_positions = {
+        position for position, setting in ADULT_POSITION_SETTINGS.items()
+        if not config.get(setting + roster_name, True)
+    }
+    return [member for member in adults if not any(
+        text(position.get("position")).casefold() in excluded_positions
+        for position in member.get("positions") or []
+    )]
 
 
 def export_rows(client, guid, groups, config=None):
@@ -141,11 +154,10 @@ def export_rows(client, guid, groups, config=None):
     adults = [member for member, _ in groups["adult"]["active"]]
     youth = [member for member, _ in groups["youth"]["active"]]
     committee = [
-        (name(member), text(member.get("email"))) for member in adults
+        (name(member), text(member.get("email"))) for member in adults_for_roster(adults, config, "Committee")
         if name(member) and any(text(p.get("position")) for p in member.get("positions") or [])
-        and (config.get("includeExecutiveOfficerInCommittee", True) or not is_executive_officer(member))
     ]
-    pack_adults = [member for member in adults if config.get("includeExecutiveOfficerInWholePack", True) or not is_executive_officer(member)]
+    pack_adults = adults_for_roster(adults, config, "WholePack")
     active_youth_ids = {text(member.get("userId")) for member in youth} - {""}
     links = client.get_parents(guid)
     if not isinstance(links, list):
@@ -221,9 +233,11 @@ def run(args):
         raise WorkflowError("configuration_error", "Set missingRenewalStatus to exclude or pending.")
     if not isinstance(config.get("includeDenChiefs", False), bool):
         raise WorkflowError("configuration_error", "Set includeDenChiefs to true or false.")
-    for setting in ("includeExecutiveOfficerInCommittee", "includeExecutiveOfficerInWholePack"):
-        if not isinstance(config.get(setting, True), bool):
-            raise WorkflowError("configuration_error", f"Set {setting} to true or false.")
+    for prefix in ADULT_POSITION_SETTINGS.values():
+        for roster_name in ("Committee", "WholePack"):
+            setting = prefix + roster_name
+            if not isinstance(config.get(setting, True), bool):
+                raise WorkflowError("configuration_error", f"Set {setting} to true or false.")
     if args.command == "export":
         destination = args.output_dir.resolve()
         if not destination.is_dir() or destination.is_relative_to(ROOT) or destination.is_relative_to(SCOUTS_CLI):

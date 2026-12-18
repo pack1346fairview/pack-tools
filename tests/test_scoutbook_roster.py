@@ -65,7 +65,7 @@ class RenewalStatusTests(unittest.TestCase):
         self.assertEqual(self.classify(registrations, "exclude", include_den_chiefs=True), ("inactive", "Renewal status: Opted Out"))
 
 
-class ExecutiveOfficerRosterTests(unittest.TestCase):
+class AdultPositionRosterTests(unittest.TestCase):
     def setUp(self):
         self.client = Mock()
         self.client.get_parents.return_value = []
@@ -93,6 +93,29 @@ class ExecutiveOfficerRosterTests(unittest.TestCase):
         self.client.get_parents.return_value = [{"youthUserId": "test-youth", "parentInformation": self.officer}]
         exports = export_rows(self.client, "test-unit", self.groups, {"includeExecutiveOfficerInWholePack": False})
         self.assertIn(("Test Officer", "dummy@placeholder.test"), exports["whole-pack-email-roster.csv"][1])
+
+    def test_reserve_settings_are_independent(self):
+        self.officer["positions"] = [{"position": "Unit Scouter Reserve"}]
+        for committee in (False, True):
+            for whole_pack in (False, True):
+                with self.subTest(committee=committee, whole_pack=whole_pack):
+                    exports = export_rows(self.client, "test-unit", self.groups, {
+                        "includeUnitScouterReserveInCommittee": committee,
+                        "includeUnitScouterReserveInWholePack": whole_pack,
+                    })
+                    for filename, included in (("committee-roster.csv", committee), ("whole-pack-email-roster.csv", whole_pack)):
+                        rows = exports[filename][1]
+                        self.assertEqual(("Test Officer", "dummy@placeholder.test") in rows, included)
+                        self.assertIn(("Test Leader", "leader@placeholder.test"), rows)
+                    self.assertEqual(exports["inactive-members.csv"][1], [])
+
+    def test_excluded_reserve_position_takes_precedence_over_another_position(self):
+        self.officer["positions"].append({"position": "Unit Scouter Reserve"})
+        exports = export_rows(self.client, "test-unit", self.groups, {
+            "includeExecutiveOfficerInCommittee": True,
+            "includeUnitScouterReserveInCommittee": False,
+        })
+        self.assertNotIn(("Test Officer", "dummy@placeholder.test"), exports["committee-roster.csv"][1])
 
 
 if __name__ == "__main__":
