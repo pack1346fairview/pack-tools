@@ -5,8 +5,23 @@ This repository comes configured for Pack 1346 so its volunteers can get started
 ## Configure your fork
 
 1. Fork this repository in GitHub and clone your fork locally. Keep the checkout alongside the `scouts-cli` checkout as described in the [bootstrap guide](BOOTSTRAP.md).
-2. Edit [scoutbook-unit.json](scoutbook-unit.json). Set `unitType` and `unitNumber` to your unit's values. Clear `orgGuid` or set it to your own verified Scoutbook organization GUID. Set `excludeYouthWithoutDen` according to your unit's membership practices. Set `missingRenewalStatus` to `exclude` if members with missing renewal status should be excluded directly, or to `pending` if your unit reviews them separately. Set `includeDenChiefs` to `true` if your unit includes youth serving as Den Chiefs even when their principal registration is with an older Scouting unit.
-   Set `includeExecutiveOfficerInCommittee`, `includeExecutiveOfficerInWholePack`, `includeUnitScouterReserveInCommittee`, and `includeUnitScouterReserveInWholePack` independently according to how your unit includes active adults in those positions in each roster.
+2. Edit [scoutbook-unit.json](scoutbook-unit.json) using the settings below.
+
+   | Parameter | Pack 1346 default | How to configure your unit |
+   | --- | --- | --- |
+   | `unitType` | `"Pack"` | Set the Scoutbook unit type. |
+   | `unitNumber` | `"1346"` | Set your unit number. |
+   | `orgGuid` | `null` | Clear this value or set it to your own verified Scoutbook organization GUID. |
+   | `excludeYouthWithoutDen` | `true` | Enable if your unit uses den assignment to identify active youth. |
+   | `missingRenewalStatus` | `"exclude"` | Use `"exclude"` to exclude members with missing renewal status directly, or `"pending"` for separate review. |
+   | `includeDenChiefs` | `true` | Set to `true` if your unit includes youth serving as Den Chiefs even when their principal registration is with an older Scouting unit. |
+   | `includeExecutiveOfficerInCommittee` | `false` | Include active adults holding an Executive Officer position in the committee roster. |
+   | `includeExecutiveOfficerInWholePack` | `true` | Include active Executive Officers as leaders in the whole-pack email roster. |
+   | `includeUnitScouterReserveInCommittee` | `false` | Include active adults holding a Unit Scouter Reserve position in the committee roster. |
+   | `includeUnitScouterReserveInWholePack` | `false` | Include active Unit Scouter Reserve members as leaders in the whole-pack email roster. |
+
+   Adult position settings are independent and accept `true` or `false`.
+
 3. Edit [brevo.json](brevo.json). Set `listId` to the numeric ID of the announcement list in your own Brevo account. Configure the list name, verified sender, and reply-to address in Brevo's list settings. The tools can retrieve the list name by ID. When creating a campaign through the API, select an active verified sender from the account and let the list's configured sender and reply-to settings take precedence.
 
 Generate a key for your own Brevo account and follow the [Brevo setup guide](docs/brevo-setup.md) to store it in the local ignored `.env` file or process environment as `BREVO_API_KEY`. Commit only the non-secret settings above.
