@@ -4,5 +4,7 @@
   "orgGuid": null,
   "excludeYouthWithoutDen": true,
   "missingRenewalStatus": "exclude",
-  "includeDenChiefs": true
+  "includeDenChiefs": true,
+  "includeExecutiveOfficerInCommittee": false,
+  "includeExecutiveOfficerInWholePack": true
 }

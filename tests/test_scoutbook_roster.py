@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from scripts.scoutbook_roster import classify
+from scripts.scoutbook_roster import classify, export_rows
 
 
 class RenewalStatusTests(unittest.TestCase):
@@ -63,6 +63,36 @@ class RenewalStatusTests(unittest.TestCase):
         self.member["positions"] = [{"position": "Den Chief"}]
         registrations = [{"organizationGuid": self.guid, "renewalStatus": "Opted Out"}]
         self.assertEqual(self.classify(registrations, "exclude", include_den_chiefs=True), ("inactive", "Renewal status: Opted Out"))
+
+
+class ExecutiveOfficerRosterTests(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.client.get_parents.return_value = []
+        self.officer = {"personFullName": "Test Officer", "email": "dummy@placeholder.test", "positions": [{"position": "Executive Officer"}]}
+        self.leader = {"personFullName": "Test Leader", "email": "leader@placeholder.test", "positions": [{"position": "Den Leader"}]}
+        self.groups = {"adult": {"active": [(self.officer, ""), (self.leader, "")], "inactive": [], "pending": []},
+                       "youth": {"active": [], "inactive": [], "pending": []}}
+
+    def test_officer_settings_are_independent(self):
+        for committee in (False, True):
+            for whole_pack in (False, True):
+                with self.subTest(committee=committee, whole_pack=whole_pack):
+                    exports = export_rows(self.client, "test-unit", self.groups, {
+                        "includeExecutiveOfficerInCommittee": committee,
+                        "includeExecutiveOfficerInWholePack": whole_pack,
+                    })
+                    for filename, included in (("committee-roster.csv", committee), ("whole-pack-email-roster.csv", whole_pack)):
+                        rows = exports[filename][1]
+                        self.assertEqual(("Test Officer", "dummy@placeholder.test") in rows, included)
+                        self.assertIn(("Test Leader", "leader@placeholder.test"), rows)
+                    self.assertEqual(exports["inactive-members.csv"][1], [])
+
+    def test_officer_can_still_appear_as_guardian(self):
+        self.groups["youth"]["active"] = [({"userId": "test-youth", "personFullName": "Test Youth"}, "")]
+        self.client.get_parents.return_value = [{"youthUserId": "test-youth", "parentInformation": self.officer}]
+        exports = export_rows(self.client, "test-unit", self.groups, {"includeExecutiveOfficerInWholePack": False})
+        self.assertIn(("Test Officer", "dummy@placeholder.test"), exports["whole-pack-email-roster.csv"][1])
 
 
 if __name__ == "__main__":

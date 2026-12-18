@@ -1,3 +1,4 @@
 # TODO
 
 - [ ] Change the `scouts-cli` dependency back to the upstream repository, [natbros-git/scouts-cli](https://github.com/natbros-git/scouts-cli), now that [PR #4](https://github.com/natbros-git/scouts-cli/pull/4) has merged.
+- [ ] Investigate enabling Chromium sandboxing in `scouts-cli` browser authentication. Chrome displays a `--no-sandbox` warning during interactive sign-in because Playwright defaults to disabling Chromium sandboxing. Test `chromium_sandbox=True` on supported platforms and coordinate the change upstream.

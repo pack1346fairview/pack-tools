@@ -51,6 +51,12 @@ computer, give the volunteer the commands to run there.
 Maintain [TODO.md](TODO.md) with open project tasks. Add items when requested
 and mark them complete only after the corresponding work has been verified.
 
+## Local commit and push workflow
+
+Commit prepared and verified changes to the local `pack-tools` branch. After
+each commit, ask the repository owner whether to push it immediately or keep
+it local for now. Push when the owner explicitly authorizes it.
+
 ## Every workflow must work without AI
 
 A volunteer must be able to complete every supported operation without an AI

@@ -132,20 +132,27 @@ def roster(client, guid, config):
     return groups
 
 
-def export_rows(client, guid, groups):
+def is_executive_officer(member):
+    return any(text(position.get("position")).casefold() == "executive officer" for position in member.get("positions") or [])
+
+
+def export_rows(client, guid, groups, config=None):
+    config = config or {}
     adults = [member for member, _ in groups["adult"]["active"]]
     youth = [member for member, _ in groups["youth"]["active"]]
     committee = [
         (name(member), text(member.get("email"))) for member in adults
         if name(member) and any(text(p.get("position")) for p in member.get("positions") or [])
+        and (config.get("includeExecutiveOfficerInCommittee", True) or not is_executive_officer(member))
     ]
+    pack_adults = [member for member in adults if config.get("includeExecutiveOfficerInWholePack", True) or not is_executive_officer(member)]
     active_youth_ids = {text(member.get("userId")) for member in youth} - {""}
     links = client.get_parents(guid)
     if not isinstance(links, list):
         raise WorkflowError("unexpected_response", "Scoutbook did not return usable guardian links.")
     guardians = [link.get("parentInformation") or {} for link in links if text(link.get("youthUserId")) in active_youth_ids]
     contacts = {}
-    for member in [*adults, *youth, *guardians]:
+    for member in [*pack_adults, *youth, *guardians]:
         email = text(member.get("email"))
         if email:
             _, names = contacts.setdefault(email.casefold(), (email, set()))
@@ -214,6 +221,9 @@ def run(args):
         raise WorkflowError("configuration_error", "Set missingRenewalStatus to exclude or pending.")
     if not isinstance(config.get("includeDenChiefs", False), bool):
         raise WorkflowError("configuration_error", "Set includeDenChiefs to true or false.")
+    for setting in ("includeExecutiveOfficerInCommittee", "includeExecutiveOfficerInWholePack"):
+        if not isinstance(config.get(setting, True), bool):
+            raise WorkflowError("configuration_error", f"Set {setting} to true or false.")
     if args.command == "export":
         destination = args.output_dir.resolve()
         if not destination.is_dir() or destination.is_relative_to(ROOT) or destination.is_relative_to(SCOUTS_CLI):
@@ -228,7 +238,7 @@ def run(args):
         unit = selected_unit(OrgCommands(client).list_orgs(refresh=True)["organizations"], config, args.org_guid)
         guid = unit["orgGuid"]
         groups = roster(client, guid, config)
-        exports = export_rows(client, guid, groups) if args.command == "export" else {}
+        exports = export_rows(client, guid, groups, config) if args.command == "export" else {}
     except AuthenticationError as error:
         raise sign_in_required("authentication_failed") from error
     except AuthorizationError as error:
