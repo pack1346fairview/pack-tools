@@ -8,6 +8,8 @@ from html import escape
 import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
@@ -17,6 +19,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 API_URL = "https://api.brevo.com/v3"
+BODY_VARIABLE = re.compile(r"\{\{\s*params\.announcement_body\s*\|\s*safe\s*\}\}")
 
 
 class BrevoError(Exception):
@@ -76,6 +79,40 @@ def configured_list_id():
     return list_id
 
 
+def configured_template_id():
+    config = json.loads((ROOT / "brevo.json").read_text(encoding="utf-8-sig"))
+    template_id = config.get("templateId")
+    if type(template_id) is not int or template_id <= 0:
+        raise BrevoError("template_required", "Set templateId in brevo.json to the ID of an active announcement template in Brevo.")
+    return template_id
+
+
+def get_template(key):
+    template_id = configured_template_id()
+    try:
+        template = request_json(f"/smtp/templates/{template_id}", key)
+    except BrevoError as error:
+        if error.status == "access_denied":
+            raise BrevoError("template_access_denied", "Allow Transactional email (Read) on the Brevo API key and check authorized IPs. See docs/brevo-setup.md.") from error
+        if error.status == "not_found":
+            raise BrevoError("template_required", "Template not found. Verify templateId in brevo.json and the Brevo account.") from error
+        raise
+    if template.get("id") != template_id or template.get("isActive") is not True:
+        raise BrevoError("template_required", "Activate the configured announcement template in Brevo and verify its ID.")
+    if len(BODY_VARIABLE.findall(template.get("htmlContent") or "")) != 1:
+        raise BrevoError("template_variable_required", "Put exactly one {{ params.announcement_body | safe }} placeholder in an HTML block in the active template.")
+    return template
+
+
+def document_tools():
+    try:
+        import nh3
+        import pypandoc
+        return nh3, pypandoc.get_pandoc_path()
+    except (ImportError, OSError):
+        raise BrevoError("document_tools_required", "Install requirements-email.txt into the local pack-tools Python environment. See docs/brevo-setup.md.") from None
+
+
 def get_list(list_id, key):
     contact_list = request_json(f"/contacts/lists/{list_id}", key)
     if contact_list.get("id") != list_id or not contact_list.get("name"):
@@ -90,11 +127,16 @@ def doctor():
     contact_list = get_list(list_id, key)
     senders = request_json("/senders", key).get("senders", [])
     active_senders = sum(sender.get("active") is True for sender in senders)
+    template = get_template(key)
+    document_tools()
     return {
         "status": "ready" if active_senders else "sender_required",
         "listId": list_id,
         "listName": contact_list["name"],
         "activeSenders": active_senders,
+        "templateId": template["id"],
+        "templateName": template.get("name"),
+        "documentToolsReady": True,
         "totalSubscribers": contact_list.get("totalSubscribers"),
         "totalBlacklisted": contact_list.get("totalBlacklisted"),
     }
@@ -334,10 +376,80 @@ def synchronize(args):
 def verified_recipients(list_id, key, roster_path):
     roster = read_roster(roster_path)
     contacts = list_contacts(list_id, key)
-    addresses = {(contact.get("email") or "").strip().casefold() for contact in contacts}
-    if not roster or addresses != roster.keys() or any(suppression_reason(contact, list_id) for contact in contacts):
+    listed = {(contact.get("email") or "").strip().casefold(): contact for contact in contacts}
+    deliverable = {email for email, contact in listed.items() if email and not suppression_reason(contact, list_id)}
+    if not deliverable or deliverable - roster.keys():
         raise BrevoError("recipients_changed", "Current list membership or subscription status differs from the approved recipient roster. Review the list before sending.")
-    return len(addresses)
+    for email in roster.keys() - listed.keys():
+        contact = find_contact(email, key)
+        if contact is None or not suppression_reason(contact, list_id):
+            raise BrevoError("recipients_changed", "An eligible recipient is missing from the announcement list. Synchronize the list before sending.")
+    return deliverable
+
+
+def announcement_html(text, file_path):
+    if file_path is None:
+        if not text.strip():
+            raise BrevoError("empty_message", "Supply the announcement message.")
+        return "<p>" + escape(text).replace("\n", "<br>") + "</p>"
+
+    formats = {".md": "gfm", ".markdown": "gfm", ".docx": "docx", ".rtf": "rtf", ".html": "html", ".htm": "html"}
+    suffix = file_path.suffix.lower()
+    if not file_path.is_file():
+        raise BrevoError("document_missing", "The supplied announcement file could not be found.")
+    if suffix == ".txt":
+        return announcement_html(file_path.read_text(encoding="utf-8-sig"), None)
+    if suffix not in formats:
+        raise BrevoError("unsupported_document", "Supply Markdown, DOCX, RTF, HTML, or text. Download a Google Doc or save a legacy Word DOC as DOCX first.")
+    sanitizer, pandoc = document_tools()
+    try:
+        converted = subprocess.run([
+            pandoc, "--sandbox", "--from", formats[suffix], "--to", "html5", "--wrap=none", str(file_path.resolve()),
+        ], capture_output=True, text=True, encoding="utf-8", timeout=60, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        raise BrevoError("document_conversion_failed", "Could not convert the document. Check that it opens correctly or export it as DOCX or HTML and retry.") from None
+    # Preserve formatted text and safe email links while removing active content and local media references.
+    html = sanitizer.clean(
+        converted,
+        tags={"a", "b", "blockquote", "br", "caption", "code", "col", "colgroup", "dd", "div", "dl", "dt", "em", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "li", "ol", "p", "pre", "s", "span", "strong", "sub", "sup", "table", "tbody", "td", "th", "thead", "tfoot", "tr", "u", "ul"},
+        attributes={"a": {"href", "title"}, "ol": {"start", "type"}, "td": {"colspan", "rowspan"}, "th": {"colspan", "rowspan"}, "*": {"style"}},
+        filter_style_properties={"text-align", "font-weight", "font-style", "text-decoration", "color", "background-color"},
+        url_schemes={"https", "http", "mailto"}, url_relative="deny",
+    ).strip()
+    if not html or not re.sub(r"<[^>]+>", "", html).strip():
+        raise BrevoError("empty_message", "The document did not contain usable text.")
+    return html
+
+
+def write_email_preview(path, template_html, body):
+    path = path.resolve()
+    if path.is_relative_to(ROOT) or not path.parent.is_dir() or path.suffix.lower() not in (".html", ".htm"):
+        raise BrevoError("output_error", "Select a private HTML preview path in an existing folder outside the repository.")
+    rendered = BODY_VARIABLE.sub(lambda match: body, template_html, count=1)
+    path.write_text(rendered, encoding="utf-8")
+    return path
+
+
+def campaign_approval_id(draft, list_id, deliverable, roster_path, key):
+    # A change to the draft, verified audience or account invalidates approval.
+    details = {field: draft.get(field) for field in (
+        "id", "status", "subject", "htmlContent", "params", "sender", "recipients", "replyTo", "previewText",
+        "header", "footer", "modifiedAt", "scheduledAt", "attachmentFile", "abTesting",
+    )}
+    details["listId"] = list_id
+    details["roster"] = sorted(read_roster(roster_path))
+    if deliverable != set(details["roster"]):
+        details["deliverable"] = sorted(deliverable)
+    encoded = json.dumps(details, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(hashlib.sha256(key.encode()).digest() + encoded).hexdigest()
+
+
+def verify_draft(draft, list_id):
+    recipients = draft.get("recipients") or {}
+    if (draft.get("status") != "draft" or recipients.get("lists") != [list_id]
+            or recipients.get("segments") or recipients.get("exclusionLists")
+            or draft.get("abTesting") or draft.get("scheduledAt")):
+        raise BrevoError("campaign_changed", "The campaign is not an unsent draft addressed solely to the configured list.")
 
 
 def campaign_status(campaign_id, key):
@@ -353,24 +465,35 @@ def campaign(args):
         return campaign_status(args.campaign_id, key)
     list_id = configured_list_id()
     contact_list = get_list(list_id, key)
-    count = verified_recipients(list_id, key, args.roster)
+    deliverable = verified_recipients(list_id, key, args.roster)
+    count = len(deliverable)
     if args.campaign_command == "draft":
         senders = [sender for sender in request_json("/senders", key).get("senders", [])
                    if sender.get("active") is True and (args.sender_id is None or sender["id"] == args.sender_id)]
         if len(senders) != 1:
             raise BrevoError("sender_required", "Select exactly one active Brevo sender using --sender-id.")
-        html_content = "<p>" + escape(args.text).replace("\n", "<br>") + "</p>"
+        if not args.subject.strip():
+            raise BrevoError("subject_required", "Ask the volunteer to provide the announcement subject line.")
+        template = get_template(key)
+        html_content = announcement_html(args.text, args.file)
+        preview = write_email_preview(args.preview, template["htmlContent"], html_content)
         result = request_json("/emailCampaigns", key, {
             "name": args.subject, "subject": args.subject, "sender": {"id": senders[0]["id"]},
-            "htmlContent": html_content, "recipients": {"listIds": [list_id]},
+            "templateId": template["id"], "params": {"announcement_body": html_content},
+            "recipients": {"listIds": [list_id]},
         })
+        draft = request_json(f"/emailCampaigns/{result['id']}", key)
+        verify_draft(draft, list_id)
+        if draft.get("subject") != args.subject:
+            raise BrevoError("campaign_changed", "The draft subject did not match the supplied subject. Check the campaign in Brevo.")
         return {"status": "drafted", "campaignId": result["id"], "listId": list_id,
                 "listName": contact_list["name"], "recipientCount": count, "subject": args.subject,
-                "message": args.text}
+                "templateId": template["id"], "preview": str(preview),
+                "approvalId": campaign_approval_id(draft, list_id, deliverable, args.roster, key)}
     draft = request_json(f"/emailCampaigns/{args.campaign_id}", key)
-    recipients = draft.get("recipients") or {}
-    if draft.get("status") != "draft" or recipients.get("lists") != [list_id] or recipients.get("segments") or recipients.get("exclusionLists"):
-        raise BrevoError("campaign_changed", "The campaign is not an unsent draft addressed solely to the configured list.")
+    verify_draft(draft, list_id)
+    if args.approve != campaign_approval_id(draft, list_id, deliverable, args.roster, key):
+        raise BrevoError("campaign_changed", "The approved campaign no longer matches the saved draft and roster. Review it again before sending.")
     request_json(f"/emailCampaigns/{args.campaign_id}/sendNow", key, {})
     return {"status": "send_requested", "campaignId": args.campaign_id, "listId": list_id,
             "listName": contact_list["name"], "recipientCount": count, "subject": draft.get("subject")}
@@ -390,16 +513,20 @@ def main():
         else:
             subparser.add_argument("--report", type=Path, help="Private Markdown review report path")
             subparser.set_defaults(approve=None)
-    campaign_parser = commands.add_parser("campaign", help="Draft, send or check a plain-text announcement")
+    campaign_parser = commands.add_parser("campaign", help="Draft, preview, send or check a formatted announcement")
     campaign_commands = campaign_parser.add_subparsers(dest="campaign_command", required=True)
     draft = campaign_commands.add_parser("draft")
     draft.add_argument("--roster", type=Path, required=True, help="Approved recipient roster CSV")
     draft.add_argument("--subject", required=True)
-    draft.add_argument("--text", required=True)
+    content = draft.add_mutually_exclusive_group(required=True)
+    content.add_argument("--text", help="Announcement as plain text")
+    content.add_argument("--file", type=Path, help="Markdown, Word DOCX, RTF, HTML or text document")
+    draft.add_argument("--preview", type=Path, required=True, help="Private HTML preview destination")
     draft.add_argument("--sender-id", type=int)
     send = campaign_commands.add_parser("send")
     send.add_argument("--roster", type=Path, required=True, help="Approved recipient roster CSV")
     send.add_argument("--campaign-id", type=int, required=True)
+    send.add_argument("--approve", required=True, help="Approval ID from the reviewed draft")
     status = campaign_commands.add_parser("status")
     status.add_argument("--campaign-id", type=int, required=True)
     args = parser.parse_args()

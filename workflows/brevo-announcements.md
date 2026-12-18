@@ -6,4 +6,8 @@ Obtain explicit volunteer approval for the specific preview, including authoriza
 
 ## Send an announcement
 
-For a simple announcement, follow the `campaign draft`, `campaign send`, and `campaign status` commands in the setup guide. Obtain explicit authorization for the subject, message, and intended recipients before sending. Use the same approved recipient CSV to draft and send. If the recipient list or campaign changes, verify the new details with the volunteer. For a test announcement, use only the explicitly supplied test roster. Confirm the send status after submitting it.
+Run `doctor` and use its troubleshooting result to help the volunteer fix missing credentials, configuration, template access, or document conversion dependencies. Follow the setup guide for local prerequisites.
+
+Ask the volunteer to provide a subject line if they have not supplied one. Do not infer or invent a subject. Use the supplied Markdown, DOCX, RTF, HTML, or text file as the body. For a Google Doc, export the authorized document as DOCX using the available Google Drive connection, or ask the volunteer to download it if the connection is unavailable. The volunteer can run the same script with the exported file.
+
+Follow the `campaign draft`, `campaign send`, and `campaign status` commands in the setup guide. Provide the volunteer with the HTML preview, subject, target list, and recipient count. Obtain explicit authorization for that preview and audience before sending. Use its `approvalId` and the same approved recipient CSV to send. If the recipient list or campaign changes, verify the new details with the volunteer. For a test announcement, use only the explicitly supplied test roster. Confirm the send status after submitting it.

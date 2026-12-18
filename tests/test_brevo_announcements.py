@@ -1,6 +1,7 @@
 import csv
 import tempfile
 import unittest
+import subprocess
 from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
@@ -103,6 +104,89 @@ class SynchronizationTests(unittest.TestCase):
                     ["Other Recipient", "DUMMY@PLACEHOLDER.TEST"],
                 ])
             self.assertEqual(brevo.read_roster(path), {"dummy@placeholder.test": "Other Recipient / Test Recipient"})
+
+
+class CampaignTests(unittest.TestCase):
+    def test_approved_recipient_check_respects_suppression(self):
+        with tempfile.TemporaryDirectory() as directory:
+            roster_path = Path(directory) / "roster.csv"
+            roster_path.write_text("Name,Email\nTest Recipient,dummy@placeholder.test\nBlocked,blocked@placeholder.test\n", encoding="utf-8")
+            contacts = [{"email": "dummy@placeholder.test", "emailBlacklisted": False},
+                        {"email": "blocked@placeholder.test", "emailBlacklisted": True},
+                        {"email": "unsubscribed@placeholder.test", "emailBlacklisted": False, "listUnsubscribed": [12]}]
+            with patch.object(brevo, "list_contacts", return_value=contacts):
+                self.assertEqual(brevo.verified_recipients(12, "test-key", roster_path), {"dummy@placeholder.test"})
+                contacts.append({"email": "unexpected@placeholder.test", "emailBlacklisted": False})
+                with self.assertRaises(brevo.BrevoError):
+                    brevo.verified_recipients(12, "test-key", roster_path)
+
+    def test_documents_convert_to_formatted_email_html(self):
+        try:
+            _, pandoc = brevo.document_tools()
+        except brevo.BrevoError as error:
+            self.skipTest(str(error))
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            markdown = folder / "message.md"
+            markdown.write_text("# Announcement\n\n**Bold text** and [a link](https://example.test).\n\n- Item\n", encoding="utf-8")
+            documents = [markdown]
+            for extension in ("docx", "rtf", "html"):
+                target = folder / f"message.{extension}"
+                subprocess.run([pandoc, str(markdown), "-o", str(target)], check=True, capture_output=True)
+                documents.append(target)
+            for document in documents:
+                with self.subTest(format=document.suffix):
+                    html = brevo.announcement_html(None, document)
+                    self.assertIn("Announcement", html)
+                    self.assertIn("<strong>Bold text</strong>", html)
+                    self.assertIn("https://example.test", html)
+                    if document.suffix == ".rtf":
+                        self.assertIn("\u2022 Item", html)
+                    else:
+                        self.assertIn("<li>Item</li>", html)
+
+    def test_draft_uses_template_variable_and_requires_matching_approval_to_send(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            roster_path = folder / "roster.csv"
+            roster_path.write_text("Name,Email\nTest Recipient,dummy@placeholder.test\n", encoding="utf-8")
+            draft = {"id": 42, "status": "draft", "subject": "Announcement", "htmlContent": "<p>{{ params.announcement_body | safe }}</p>",
+                     "recipients": {"lists": [12]}, "modifiedAt": "date"}
+            template = {"id": 2, "htmlContent": "<header>Header</header>{{ params.announcement_body | safe }}<footer>Footer</footer>"}
+            send_requests = []
+
+            def request(path, key, payload=None):
+                if path == "/senders":
+                    return {"senders": [{"id": 5, "active": True}]}
+                if path == "/emailCampaigns":
+                    self.assertEqual(payload["templateId"], 2)
+                    self.assertEqual(payload["params"], {"announcement_body": "<p>Message</p>"})
+                    return {"id": 42}
+                if path == "/emailCampaigns/42":
+                    return draft
+                if path == "/emailCampaigns/42/sendNow":
+                    send_requests.append(payload)
+                    return {}
+                self.fail(f"Unexpected request: {path}")
+
+            with patch.object(brevo, "load_api_key", return_value="test-key"), \
+                    patch.object(brevo, "configured_list_id", return_value=12), \
+                    patch.object(brevo, "get_list", return_value={"name": "Test List"}), \
+                    patch.object(brevo, "get_template", return_value=template), \
+                    patch.object(brevo, "verified_recipients", return_value={"dummy@placeholder.test"}), \
+                    patch.object(brevo, "request_json", side_effect=request):
+                result = brevo.campaign(Namespace(campaign_command="draft", roster=roster_path, sender_id=None,
+                                                  subject="Announcement", text="Message", file=None, preview=folder / "preview.html"))
+                self.assertEqual(result["status"], "drafted")
+                self.assertEqual((folder / "preview.html").read_text(encoding="utf-8"), "<header>Header</header><p>Message</p><footer>Footer</footer>")
+                self.assertEqual(send_requests, [])
+                sent = brevo.campaign(Namespace(campaign_command="send", roster=roster_path, campaign_id=42, approve=result["approvalId"]))
+                self.assertEqual(sent["status"], "send_requested")
+                self.assertEqual(len(send_requests), 1)
+                draft["subject"] = "Changed announcement"
+                with self.assertRaisesRegex(brevo.BrevoError, "no longer matches"):
+                    brevo.campaign(Namespace(campaign_command="send", roster=roster_path, campaign_id=42, approve=result["approvalId"]))
+                self.assertEqual(len(send_requests), 1)
 
 
 if __name__ == "__main__":

@@ -76,6 +76,10 @@ For Brevo announcement list synchronization, follow the
 back the exact proposed membership changes and obtain human approval before
 applying the approved plan.
 
+For announcement drafting, ask the volunteer for a subject line if they did
+not provide one. Provide the rendered email preview and obtain explicit
+approval of the message and audience before sending.
+
 In the relevant tool guide, document prerequisites, permissions, required
 inputs, copyable commands for Windows and macOS, expected results, and
 recovery steps for common failures. Verify that a volunteer can complete
