@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from scripts.scoutbook_roster import classify, export_rows
+from scripts.scoutbook_roster import classify, export_rows, roster
 
 
 class RenewalStatusTests(unittest.TestCase):
@@ -74,11 +74,20 @@ class AdultPositionRosterTests(unittest.TestCase):
         self.groups = {"adult": {"active": [(self.officer, ""), (self.leader, "")], "inactive": [], "pending": []},
                        "youth": {"active": [], "inactive": [], "pending": []}}
 
+    def exports(self, config):
+        self.client.get_roster.return_value = {"users": []}
+        for member in (self.officer, self.leader):
+            member["personGuid"] = member["personFullName"]
+        self.client.get_adults.return_value = {"users": [self.officer, self.leader]}
+        self.client.get_membership_registrations.return_value = [{"organizationGuid": "test-unit", "renewalStatus": "Current"}]
+        groups = roster(self.client, "test-unit", config)
+        return export_rows(self.client, "test-unit", groups, config)
+
     def test_officer_settings_are_independent(self):
         for committee in (False, True):
             for whole_pack in (False, True):
                 with self.subTest(committee=committee, whole_pack=whole_pack):
-                    exports = export_rows(self.client, "test-unit", self.groups, {
+                    exports = self.exports({
                         "includeExecutiveOfficerInCommittee": committee,
                         "includeExecutiveOfficerInWholePack": whole_pack,
                     })
@@ -86,7 +95,8 @@ class AdultPositionRosterTests(unittest.TestCase):
                         rows = exports[filename][1]
                         self.assertEqual(("Test Officer", "dummy@placeholder.test") in rows, included)
                         self.assertIn(("Test Leader", "leader@placeholder.test"), rows)
-                    self.assertEqual(exports["inactive-members.csv"][1], [])
+                    expected = [("Test Officer", "dummy@placeholder.test", "Position excluded from both leadership rosters: Executive Officer")] if not committee and not whole_pack else []
+                    self.assertEqual(exports["inactive-members.csv"][1], expected)
 
     def test_officer_can_still_appear_as_guardian(self):
         self.groups["youth"]["active"] = [({"userId": "test-youth", "personFullName": "Test Youth"}, "")]
@@ -99,7 +109,7 @@ class AdultPositionRosterTests(unittest.TestCase):
         for committee in (False, True):
             for whole_pack in (False, True):
                 with self.subTest(committee=committee, whole_pack=whole_pack):
-                    exports = export_rows(self.client, "test-unit", self.groups, {
+                    exports = self.exports({
                         "includeUnitScouterReserveInCommittee": committee,
                         "includeUnitScouterReserveInWholePack": whole_pack,
                     })
@@ -107,7 +117,8 @@ class AdultPositionRosterTests(unittest.TestCase):
                         rows = exports[filename][1]
                         self.assertEqual(("Test Officer", "dummy@placeholder.test") in rows, included)
                         self.assertIn(("Test Leader", "leader@placeholder.test"), rows)
-                    self.assertEqual(exports["inactive-members.csv"][1], [])
+                    expected = [("Test Officer", "dummy@placeholder.test", "Position excluded from both leadership rosters: Unit Scouter Reserve")] if not committee and not whole_pack else []
+                    self.assertEqual(exports["inactive-members.csv"][1], expected)
 
     def test_excluded_reserve_position_takes_precedence_over_another_position(self):
         self.officer["positions"].append({"position": "Unit Scouter Reserve"})

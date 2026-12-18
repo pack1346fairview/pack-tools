@@ -128,6 +128,11 @@ def roster(client, guid, config):
                 config.get("missingRenewalStatus", "pending"),
                 config.get("includeDenChiefs", False),
             )
+            if group == "adult":
+                position_reason = adult_position_exclusion_reason(member, config)
+                if position_reason:
+                    reason = " / ".join(part for part in (reason, position_reason) if part)
+                    state = "inactive"
             groups[group][state].append((member, reason))
     return groups
 
@@ -138,15 +143,22 @@ ADULT_POSITION_SETTINGS = {
 }
 
 
+def excluded_adult_positions(member, config, roster_name):
+    positions = {text(position.get("position")).casefold() for position in member.get("positions") or []}
+    return [position for position, setting in ADULT_POSITION_SETTINGS.items()
+            if position in positions and not config.get(setting + roster_name, True)]
+
+
 def adults_for_roster(adults, config, roster_name):
-    excluded_positions = {
-        position for position, setting in ADULT_POSITION_SETTINGS.items()
-        if not config.get(setting + roster_name, True)
-    }
-    return [member for member in adults if not any(
-        text(position.get("position")).casefold() in excluded_positions
-        for position in member.get("positions") or []
-    )]
+    return [member for member in adults if not excluded_adult_positions(member, config, roster_name)]
+
+
+def adult_position_exclusion_reason(member, config):
+    committee = excluded_adult_positions(member, config, "Committee")
+    whole_pack = excluded_adult_positions(member, config, "WholePack")
+    if not committee or not whole_pack:
+        return ""
+    return "Position excluded from both leadership rosters: " + ", ".join(position.title() for position in sorted(set(committee + whole_pack)))
 
 
 def export_rows(client, guid, groups, config=None):

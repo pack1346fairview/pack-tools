@@ -46,7 +46,7 @@ Create a private folder outside your Git checkouts. Replace the example folder p
 | --- | --- |
 | `committee-roster.csv` | Names and direct emails for active adults with a recorded position. |
 | `whole-pack-email-roster.csv` | Active leader emails, active youth emails, and all guardian emails linked to active youth. Shared addresses appear once with the associated names. |
-| `inactive-members.csv` | Names, direct emails, and reasons for inactive members and members pending renewal verification. A blank email means the roster has no direct address. |
+| `inactive-members.csv` | Names, direct emails, and reasons for inactive members, adults excluded from both leadership rosters by position, and members pending renewal verification. A blank email means the roster has no direct address. |
 
 Use these independent settings in `scoutbook-unit.json` to control active adult inclusion by position. Each setting accepts `true` or `false`.
 
@@ -55,7 +55,7 @@ Use these independent settings in `scoutbook-unit.json` to control active adult 
 | Executive Officer | `includeExecutiveOfficerInCommittee` | `includeExecutiveOfficerInWholePack` |
 | Unit Scouter Reserve | `includeUnitScouterReserveInCommittee` | `includeUnitScouterReserveInWholePack` |
 
-An adult holding a position whose setting is `false` is excluded from that roster as a leader, even if the adult holds other positions. Their email may still qualify through an independent eligible guardian relationship. These settings do not change active membership status.
+An adult holding a position whose setting is `false` is excluded from that roster as a leader, even if the adult holds other positions. Adults excluded from both leadership rosters are counted as inactive for unit operations and appear in the inactive-member CSV with the position exclusion reason. Their email may still qualify through an independent eligible guardian relationship.
 
 Both roster commands check renewal status on current registrations for the selected unit. A status of **Opted Out** excludes a youth or adult from active counts and lists. Youth without a den are also excluded when that rule is enabled. Members with missing or unusable renewal status are excluded or flagged as pending according to `missingRenewalStatus`, unless another rule already excludes them. For a raw roster, use Scoutbook Plus or the [Scouts CLI roster commands](https://github.com/erickolb/scouts-cli#quick-start).
 
