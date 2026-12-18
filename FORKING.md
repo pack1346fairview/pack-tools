@@ -22,7 +22,7 @@ This repository comes configured for Pack 1346 so its volunteers can get started
 
    Adult position settings are independent and accept `true` or `false`.
 
-3. Edit [brevo.json](brevo.json). Set `listId` to the numeric ID of the announcement list in your own Brevo account. Configure the list name, verified sender, and reply-to address in Brevo's list settings. The tools can retrieve the list name by ID. When creating a campaign through the API, select an active verified sender from the account and let the list's configured sender and reply-to settings take precedence.
+3. Edit [brevo.json](brevo.json). Set `listId` to the numeric ID of the announcement list in your own Brevo account and `templateId` to the ID of your active announcement email template. Configure the list name, verified sender, and reply-to address in Brevo's list settings. The tools can retrieve the list name by ID. When creating a campaign through the API, select an active verified sender from the account and let the list's configured sender and reply-to settings take precedence.
 
 Generate a key for your own Brevo account and follow the [Brevo setup guide](docs/brevo-setup.md) to store it in the local ignored `.env` file or process environment as `BREVO_API_KEY`. Commit only the non-secret settings above.
 

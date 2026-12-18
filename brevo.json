@@ -1,4 +1,6 @@
 {
   "_comment": "listId is the List ID number of the pack-wide announcement list in your unit's Brevo account. Find it under CRM > Contacts > Lists.",
-  "listId": 4
+  "listId": 4,
+  "_templateComment": "templateId is the numeric ID of the active announcement email template in your unit's Brevo account. Find it under Marketing > Templates.",
+  "templateId": 2
 }
