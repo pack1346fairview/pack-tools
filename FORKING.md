@@ -24,6 +24,14 @@ This repository comes configured for Pack 1346 so its volunteers can get started
 
 3. Edit [brevo.json](brevo.json). Set `listId` to the numeric ID of the announcement list in your own Brevo account and `templateId` to the ID of your active announcement email template. Configure the list name, verified sender, and reply-to address in Brevo's list settings. The tools can retrieve the list name by ID. When creating a campaign through the API, select an active verified sender from the account and let the list's configured sender and reply-to settings take precedence.
 
+   When designing your own announcement template in Brevo, insert an HTML block where the announcement body should appear, usually between the header and footer. The template must contain this variable:
+
+   ```html
+   {{ params.announcement_body | safe }}
+   ```
+
+   The tools supply email-compatible HTML through `announcement_body`. The `safe` filter allows Brevo to render that HTML as formatted content. Save and activate the template, then record its ID in `brevo.json`. See the [Brevo template language filter documentation](https://help.brevo.com/hc/en-us/articles/4405381108626-Modify-the-output-of-a-variable-using-filters).
+
 Generate a key for your own Brevo account and follow the [Brevo setup guide](docs/brevo-setup.md) to store it in the local ignored `.env` file or process environment as `BREVO_API_KEY`. Commit only the non-secret settings above.
 
 4. Update the Pack 1346 repository links and introductory text in the `README.md`, `BOOTSTRAP.md`, and `AGENTS.md` files to point to your fork and your own unit's operational documentation.
