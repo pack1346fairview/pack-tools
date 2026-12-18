@@ -46,6 +46,11 @@ instructions for installing missing components and verifying setup on each
 operating system. If the agent cannot run commands on the volunteer's
 computer, give the volunteer the commands to run there.
 
+## Project TODOs
+
+Maintain [TODO.md](TODO.md) with open project tasks. Add items when requested
+and mark them complete only after the corresponding work has been verified.
+
 ## Every workflow must work without AI
 
 A volunteer must be able to complete every supported operation without an AI
@@ -59,6 +64,11 @@ For Scouts CLI troubleshooting and youth roster requests, follow the
 [Scoutbook roster workflow](workflows/scoutbook-roster.md). Read the
 Scoutbook unit from [scoutbook-unit.json](scoutbook-unit.json) in the active
 checkout so forks can use their own unit.
+
+For Brevo announcement list synchronization, follow the
+[Brevo announcement workflow](workflows/brevo-announcements.md). Always read
+back the exact proposed membership changes and obtain human approval before
+applying the approved plan.
 
 In the relevant tool guide, document prerequisites, permissions, required
 inputs, copyable commands for Windows and macOS, expected results, and

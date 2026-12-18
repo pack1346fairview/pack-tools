@@ -84,9 +84,12 @@ def name(member):
     )
 
 
-def classify(client, guid, member, group, exclude_unassigned):
+def classify(client, guid, member, group, exclude_unassigned, missing_renewal_status="pending", include_den_chiefs=False):
     positions = member.get("positions") or []
-    no_den = group == "youth" and exclude_unassigned and not any(text(p.get("denNumber")) for p in positions)
+    den_chief = group == "youth" and include_den_chiefs and any(
+        text(position.get("position")).casefold() == "den chief" for position in positions
+    )
+    no_den = group == "youth" and exclude_unassigned and not den_chief and not any(text(p.get("denNumber")) for p in positions)
     person_guid = text(member.get("personGuid"))
     registrations = client.get_membership_registrations(person_guid, org_guid=guid, statuses=["current"]) if person_guid else []
     if not isinstance(registrations, list):
@@ -102,7 +105,11 @@ def classify(client, guid, member, group, exclude_unassigned):
         reasons.append("Renewal status: Opted Out")
     if reasons:
         return "inactive", " / ".join(reasons)
+    if den_chief:
+        return "active", ""
     if not statuses or "" in statuses:
+        if missing_renewal_status == "exclude":
+            return "inactive", "No usable renewal status on current unit registration"
         return "pending", "Pending renewal verification: no usable status on current unit registration"
     return "active", ""
 
@@ -115,7 +122,12 @@ def roster(client, guid, config):
             raise WorkflowError("unexpected_response", f"Scoutbook did not return a usable {group} roster.")
         groups[group] = {"active": [], "inactive": [], "pending": []}
         for member in members:
-            state, reason = classify(client, guid, member, group, config.get("excludeYouthWithoutDen", False))
+            state, reason = classify(
+                client, guid, member, group,
+                config.get("excludeYouthWithoutDen", False),
+                config.get("missingRenewalStatus", "pending"),
+                config.get("includeDenChiefs", False),
+            )
             groups[group][state].append((member, reason))
     return groups
 
@@ -198,6 +210,10 @@ def run(args):
     config = json.loads((ROOT / "scoutbook-unit.json").read_text(encoding="utf-8"))
     if not text(config["unitType"]) or not text(config["unitNumber"]) or not isinstance(config.get("excludeYouthWithoutDen", False), bool):
         raise WorkflowError("configuration_error", "Set a unit type and number, and use true or false for excludeYouthWithoutDen.")
+    if config.get("missingRenewalStatus", "pending") not in ("exclude", "pending"):
+        raise WorkflowError("configuration_error", "Set missingRenewalStatus to exclude or pending.")
+    if not isinstance(config.get("includeDenChiefs", False), bool):
+        raise WorkflowError("configuration_error", "Set includeDenChiefs to true or false.")
     if args.command == "export":
         destination = args.output_dir.resolve()
         if not destination.is_dir() or destination.is_relative_to(ROOT) or destination.is_relative_to(SCOUTS_CLI):

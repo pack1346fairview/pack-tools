@@ -2,5 +2,7 @@
   "unitType": "Pack",
   "unitNumber": "1346",
   "orgGuid": null,
-  "excludeYouthWithoutDen": true
+  "excludeYouthWithoutDen": true,
+  "missingRenewalStatus": "exclude",
+  "includeDenChiefs": true
 }

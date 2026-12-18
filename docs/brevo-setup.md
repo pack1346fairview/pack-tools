@@ -92,3 +92,89 @@ Other possible statuses and how to correct them are listed below.
 | `rate_limited` | Wait before retrying. |
 
 After correcting the issue, rerun the same command. The connection check makes no changes to the account and sends no email.
+
+## Announcement list membership
+
+Use the active roster from the [unit roster workflow](scoutbook-youth-roster.md) to determine which leaders, youth, and linked guardians are eligible for announcements. Apply the rules in `scoutbook-unit.json`. With `missingRenewalStatus` set to `exclude`, members without a usable current registration renewal status are excluded directly and require no pending-verification step. If `includeDenChiefs` is enabled, youth serving as Den Chiefs are eligible even if they are registered with a troop. Units that choose `pending` can review members with unresolved renewal status separately before deciding how to handle their subscriptions.
+
+### Preview synchronization
+
+Use the `whole-pack-email-roster.csv` from the roster export as the eligible contact list. For a test, create a separate private CSV containing the `Name,Email` header and only the intended test recipients. Use a designated test list or confirm that the configured list is appropriate for the test. Every preview compares the entire input CSV with the entire configured Brevo list, so contacts missing from a test CSV may be proposed for removal.
+
+Windows PowerShell:
+
+```powershell
+python scripts/brevo_announcements.py sync preview --roster "C:\path\to\whole-pack-email-roster.csv" --report "C:\path\to\brevo-preview.md"
+```
+
+macOS Terminal:
+
+```sh
+python3 scripts/brevo_announcements.py sync preview --roster "/path/to/whole-pack-email-roster.csv" --report "/path/to/brevo-preview.md"
+```
+
+The JSON result identifies the Brevo list by name and ID, the count in each category, the local Markdown report path, and a `planId`. The report lists the full details for each category, even for a large synchronization. Keep it private and outside the repository. If you omit `--report`, the command outputs the complete plan as JSON instead.
+
+The categories are always presented in the following order.
+
+| Action | Meaning |
+| --- | --- |
+| Create new contacts and add to list | The recipient is eligible and has no existing Brevo contact. |
+| Add existing contacts to list | The recipient has an existing contact record and may be enrolled in the list. |
+| Remove contacts from list | The contact no longer appears in the eligible roster. Only this list membership is removed. |
+| Retain existing list members | The contact is already enrolled and eligible. |
+| Skip contacts | The contact has opted out, is blocklisted, or has no usable email or subscription state. The report includes the reason. |
+
+Existing contact attributes and other list memberships are preserved. Contacts already blocklisted or unsubscribed are skipped, including those still on the list. The preview makes no changes.
+
+### Review and apply the approved changes
+
+Review the recipient names and addresses, list ID, additions, removals, and skipped contacts. Confirm that the proposed new recipients have given consent to receive announcements. If an AI agent is operating the scripts, it must first show you this information and receive your explicit approval of that specific preview. To run it manually, use the `planId` from the preview you approved in the command below.
+
+Windows PowerShell:
+
+```powershell
+python scripts/brevo_announcements.py sync apply --roster "C:\path\to\whole-pack-email-roster.csv" --approve YOUR-PLAN-ID
+```
+
+macOS Terminal:
+
+```sh
+python3 scripts/brevo_announcements.py sync apply --roster "/path/to/whole-pack-email-roster.csv" --approve YOUR-PLAN-ID
+```
+
+The script rechecks the roster, target list, and subscription state before applying any changes. If the preview no longer matches, obtain a fresh preview and approve it again. A successful result reports `synchronized` with counts for created, added, removed, retained, and skipped contacts. If a request fails during synchronization, run a fresh preview to identify remaining changes and review them before retrying. Synchronization does not send an announcement.
+
+## Draft and send a simple announcement
+
+For a plain message without a template, use `campaign draft` with the exact message, subject, and approved recipient CSV. The script verifies the current Brevo list matches the CSV, selects an active sender, and creates a draft. If multiple active senders are available, use `--sender-id` to choose the verified sender you intend. Your Brevo list settings determine the list-specific sender and reply-to details.
+
+Windows PowerShell:
+
+```powershell
+python scripts/brevo_announcements.py campaign draft --roster "C:\path\to\approved-roster.csv" --subject "Announcement subject" --text "Announcement text"
+```
+
+macOS Terminal:
+
+```sh
+python3 scripts/brevo_announcements.py campaign draft --roster "/path/to/approved-roster.csv" --subject "Announcement subject" --text "Announcement text"
+```
+
+Review the subject, message, target list, and recipient count returned by the draft command or open the draft in Brevo. Once the volunteer authorizes sending that message to that list, use the returned `campaignId`. The send command checks that the campaign is still a draft for the configured list and verifies its current membership against the approved roster again.
+
+Windows PowerShell:
+
+```powershell
+python scripts/brevo_announcements.py campaign send --roster "C:\path\to\approved-roster.csv" --campaign-id 123
+python scripts/brevo_announcements.py campaign status --campaign-id 123
+```
+
+macOS Terminal:
+
+```sh
+python3 scripts/brevo_announcements.py campaign send --roster "/path/to/approved-roster.csv" --campaign-id 123
+python3 scripts/brevo_announcements.py campaign status --campaign-id 123
+```
+
+Replace the example campaign ID with the returned number. A `send_requested` result means Brevo accepted the send request. Use `campaign status` to look up processing status and delivery counts. Keep test recipients in a private local CSV and confirm that the list contains only those recipients before testing.
