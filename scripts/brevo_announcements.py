@@ -2,11 +2,9 @@
 """Access the configured Brevo announcements list."""
 
 import argparse
-import csv
 import hashlib
 from html import escape
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -15,6 +13,11 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+
+if __package__:
+    from .sync_common import read_email_roster, read_secret
+else:
+    from sync_common import read_email_roster, read_secret
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,19 +32,9 @@ class BrevoError(Exception):
 
 
 def load_api_key():
-    key = os.environ.get("BREVO_API_KEY", "").strip()
+    key = read_secret(ROOT, "BREVO_API_KEY")
     if key:
         return key
-    path = ROOT / ".env"
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            name, separator, value = line.partition("=")
-            if separator and name.strip() == "BREVO_API_KEY":
-                key = value.strip()
-                if len(key) >= 2 and key[0] == key[-1] and key[0] in ('"', "'"):
-                    key = key[1:-1]
-                if key:
-                    return key
     raise BrevoError("setup_required", "Set BREVO_API_KEY in the local .env file or process environment. See docs/brevo-setup.md.")
 
 
@@ -143,18 +136,10 @@ def doctor():
 
 
 def read_roster(path):
-    names_by_email = {}
-    with path.open(encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
-        if reader.fieldnames != ["Name", "Email"]:
-            raise BrevoError("invalid_roster", "Use a CSV with exactly the Name and Email columns.")
-        for row_number, row in enumerate(reader, start=2):
-            name = (row.get("Name") or "").strip()
-            email = (row.get("Email") or "").strip().casefold()
-            if None in row or email.count("@") != 1 or any(character.isspace() for character in email) or not all(email.split("@")):
-                raise BrevoError("invalid_roster", f"Row {row_number} must have a valid email address.")
-            names_by_email.setdefault(email, set()).add(name)
-    return {email: " / ".join(sorted(names - {""}, key=str.casefold)) for email, names in names_by_email.items()}
+    try:
+        return read_email_roster(path)
+    except ValueError as error:
+        raise BrevoError("invalid_roster", str(error)) from error
 
 
 def list_contacts(list_id, key):

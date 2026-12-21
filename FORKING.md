@@ -34,8 +34,9 @@ This repository comes configured for Pack 1346 so its volunteers can get started
 
 Generate a key for your own Brevo account and follow the [Brevo setup guide](docs/brevo-setup.md) to store it in the local ignored `.env` file or process environment as `BREVO_API_KEY`. Commit only the non-secret settings above.
 
-4. Update the Pack 1346 repository links and introductory text in the `README.md`, `BOOTSTRAP.md`, and `AGENTS.md` files to point to your fork and your own unit's operational documentation.
-5. Follow the bootstrap guide and validate Scoutbook and Brevo access for your unit before using any workflow that updates a roster or sends an announcement. Follow your unit's subscription and consent practices.
+4. Edit [groups-io.json](groups-io.json). Replace `groupName` with the full email address of your own Groups.io committee group. Generate a key using an account with membership-management permissions and store it in the local `.env` file as `GROUPS_IO_API_KEY`. Follow the [Groups.io setup guide](docs/groups-io-setup.md) to verify access.
+5. Update the Pack 1346 repository links and introductory text in the `README.md`, `BOOTSTRAP.md`, and `AGENTS.md` files to point to your fork and your own unit's operational documentation.
+6. Follow the bootstrap guide and validate Scoutbook, Brevo and Groups.io access for your unit before using any workflow that updates a roster or sends an announcement. Follow your unit's subscription and consent practices.
 
 ## Keeping your fork up to date
 

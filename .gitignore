@@ -1,3 +1,4 @@
 .env
 .venv/
+.groups-io-pending.json
 __pycache__/

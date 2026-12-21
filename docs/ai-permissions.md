@@ -10,3 +10,4 @@ The volunteer and the agent can run the same commands in the roster guide. Give 
 - Scope saved approvals to a trusted checkout and review script changes before relying on them. Grant individual script commands rather than general Python or shell execution. A saved execution approval still uses the volunteer’s Scoutbook access.
 
 - For Brevo, approve the exact `doctor` and `sync preview` command prefixes independently. `sync apply` modifies list membership and must follow the human approval process in the Brevo workflow. A managed network policy may also need to permit `api.brevo.com`.
+- For Groups.io, approve the exact `doctor` and `sync preview` command prefixes independently. `sync apply` modifies group membership or sends invitations and requires the human approval described in the Groups.io workflow. A managed network policy may also need to permit `groups.io`.

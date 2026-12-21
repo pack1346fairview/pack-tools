@@ -6,6 +6,7 @@ Start with the [Pack 1346 bootstrap guide](BOOTSTRAP.md) to set up a project in 
 - [Set up Scouts CLI](docs/scouts-cli-setup.md)
 - [Check roster counts and export committee, unit email, and inactive-member CSVs](docs/scoutbook-youth-roster.md)
 - [Set up Brevo and verify the announcements list](docs/brevo-setup.md)
+- [Set up Groups.io and synchronize the committee group](docs/groups-io-setup.md)
 - [Fork and configure these tools for another unit](FORKING.md)
 
 ## Adding a workflow

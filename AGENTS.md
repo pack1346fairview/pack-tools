@@ -23,8 +23,8 @@ explain how the pack operates.
 Write reusable documentation for volunteers and agents in any unit. Refer to
 “your unit” or “the configured unit” and use placeholders for unit names,
 numbers, and identifiers in commands. Commit Pack 1346's non-secret settings
-in organization-specific configuration files, such as `scoutbook-unit.json`
-and `brevo.json`, so its committee members can use the tools with minimal
+in organization-specific configuration files, such as `scoutbook-unit.json`,
+`brevo.json`, and `groups-io.json`, so its committee members can use the tools with minimal
 setup. Keep credentials and API keys in local secret storage. Keep
 [FORKING.md](FORKING.md) current with every configuration file and value that
 another unit needs to replace. Describe local operating rules conditionally
@@ -79,6 +79,8 @@ applying the approved plan.
 For announcement drafting, ask the volunteer for a subject line if they did
 not provide one. Provide the rendered email preview and obtain explicit
 approval of the message and audience before sending.
+
+For committee group membership, follow the [Groups.io committee workflow](workflows/groups-io-committee.md). Read back the proposed actions and obtain human approval before applying the plan.
 
 In the relevant tool guide, document prerequisites, permissions, required
 inputs, copyable commands for Windows and macOS, expected results, and
