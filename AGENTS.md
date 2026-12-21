@@ -14,7 +14,7 @@ explain how the pack operates.
   holds human-facing documentation in Markdown. Put committee role handoffs,
   event checklists, and operating procedures there. Write them for the
   volunteer who will do the work.
-- [scouts-cli](https://github.com/erickolb/scouts-cli) is a dependency of
+- [scouts-cli](https://github.com/natbros-git/scouts-cli) is a dependency of
   `pack-tools`. Use it for Scoutbook Plus operations it already supports.
   Read its setup and usage instructions before invoking it.
 
@@ -52,6 +52,11 @@ Maintain [TODO.md](TODO.md) with open project tasks. Add items when requested
 and mark them complete only after the corresponding work has been verified.
 
 ## Local commit and push workflow
+
+During bootstrap, follow [Git setup](docs/git-setup.md) to verify the intended
+remote, establish the volunteer's repository-local author identity, and clarify
+their contribution workflow. Use that identity for commits. Confirm the branch
+and destination before publishing changes.
 
 Commit prepared and verified changes to the local `pack-tools` branch. After
 each commit, ask the repository owner whether to push it immediately or keep

@@ -16,12 +16,26 @@ After installing Git or Python, open a fresh PowerShell or Terminal window and r
 
 ## 2. Download Scouts CLI
 
-Open PowerShell or Terminal in the folder where you keep your `pack-tools` checkout and its sibling repositories. Run these commands on either platform so `scouts-cli` and `pack-tools` are side by side. If you already cloned the official repository there, open that checkout and continue to step 3.
+Open PowerShell or Terminal in the folder where you keep your `pack-tools` checkout and its sibling repositories. Run these commands on either platform so `scouts-cli` and `pack-tools` are side by side. If you already have a checkout there, open it and follow the existing-checkout instructions below.
 
 ```text
-git clone https://github.com/erickolb/scouts-cli.git
+git clone https://github.com/natbros-git/scouts-cli.git
 cd scouts-cli
 ```
+
+For an existing checkout, run `git remote -v` and `git status -sb` from `scouts-cli`. The supported dependency is the upstream `natbros-git/scouts-cli` repository on `main`. The compatible API user-agent fix is included upstream in [PR #4](https://github.com/natbros-git/scouts-cli/pull/4).
+
+If `origin` still points to the earlier `erickolb/scouts-cli` fork, preserve the fork remote and configure the upstream repository as a separate remote. If `upstream` already points to the upstream repository, skip the remote-add command. If the checkout uses the upstream repository as `origin`, skip the remote-add command and substitute `origin` for `upstream` in the remaining commands. Check for local edits first, then run the applicable commands one at a time, stopping if any command fails.
+
+```text
+git remote add upstream https://github.com/natbros-git/scouts-cli.git
+git fetch upstream main
+git switch main
+git merge --ff-only upstream/main
+git branch --set-upstream-to=upstream/main main
+```
+
+If `main` does not exist locally, create it with `git switch --create main --track upstream/main` (or `origin/main` for an upstream `origin`). If the checkout has local edits, existing contribution work, an unexpected remote, or divergent history, review it before switching branches or changing remotes. A fast-forward failure needs manual review. Preserve any local work.
 
 Run the remaining commands from inside `scouts-cli`.
 
@@ -75,4 +89,4 @@ Use your own Scouting America account with the access assigned to your pack role
 
 Setup is complete when the CLI reports an active session and the organization list includes your unit. These checks leave Scoutbook records unchanged. If sign-in fails, verify that you can sign in to [Scoutbook Plus](https://advancements.scouting.org/) in Chrome, then retry the CLI sign-in. If sign-in succeeds but your unit is missing, ask the person who manages Scoutbook access for your unit to confirm that your account has the access required for your role.
 
-To check roster counts, export CSVs, or renew a session, follow the [roster and email export guide](scoutbook-youth-roster.md). For more Scouts CLI commands and troubleshooting, see the [Scouts CLI README](https://github.com/erickolb/scouts-cli).
+To check roster counts, export CSVs, or renew a session, follow the [roster and email export guide](scoutbook-youth-roster.md). For more Scouts CLI commands and troubleshooting, see the [Scouts CLI README](https://github.com/natbros-git/scouts-cli).

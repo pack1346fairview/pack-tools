@@ -4,7 +4,7 @@ This repository comes configured for Pack 1346 so its volunteers can get started
 
 ## Configure your fork
 
-1. Fork this repository in GitHub and clone your fork locally. Keep the checkout alongside the `scouts-cli` checkout as described in the [bootstrap guide](BOOTSTRAP.md).
+1. Fork this repository in GitHub and clone your fork locally. Keep the checkout alongside the `scouts-cli` checkout as described in the [bootstrap guide](BOOTSTRAP.md). Follow the [Git setup guide](docs/git-setup.md) to verify that `origin` points to your fork and establish your own author identity and contribution workflow.
 2. Edit [scoutbook-unit.json](scoutbook-unit.json) using the settings below.
 
    | Parameter | Pack 1346 default | How to configure your unit |

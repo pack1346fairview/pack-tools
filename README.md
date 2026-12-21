@@ -4,6 +4,7 @@ Tools and AI agent instructions facilitating Cub Scout pack operations.
 Start with the [Pack 1346 bootstrap guide](BOOTSTRAP.md) to set up a project in your preferred AI tool or run the tools yourself on Windows or macOS.
 
 - [Set up Scouts CLI](docs/scouts-cli-setup.md)
+- [Set up Git and contribute changes](docs/git-setup.md)
 - [Check roster counts and export committee, unit email, and inactive-member CSVs](docs/scoutbook-youth-roster.md)
 - [Set up Brevo and verify the announcements list](docs/brevo-setup.md)
 - [Set up Groups.io and synchronize the committee group](docs/groups-io-setup.md)
