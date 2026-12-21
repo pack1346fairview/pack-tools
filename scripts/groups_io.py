@@ -73,6 +73,8 @@ def api_request(endpoint, key, parameters=None, *, write=False):
             error_type, extra = "", ""
         if error_type == "pending_adds":
             raise GroupsError("pending_adds", "Groups.io requires review of these direct additions.") from error
+        if error_type == "pending_invites":
+            raise GroupsError("pending_invites", "Groups.io requires review before sending these invitations.") from error
         if error.code == 401 or error_type in ("not_logged_in", "invalid_api_key"):
             raise GroupsError("authentication_failed", "Groups.io rejected the API key. Check the key in .env and your account's API Keys settings.") from error
         if error.code == 403 or error_type in ("inadequate_permissions", "not_subscribed"):
@@ -255,9 +257,12 @@ def apply_plan(plan, key, user_id):
             try:
                 result = api_request(endpoint, key, {"group_id": group_id, "emails": email}, write=True)
             except GroupsError as error:
-                if error.status != "pending_adds":
+                if category == "invite" and error.status == "pending_invites":
+                    receipts[email]["status"] = "Invitation awaiting Groups.io approval"
+                elif category == "add" and error.status == "pending_adds":
+                    receipts[email]["status"] = "Direct addition awaiting Groups.io approval"
+                else:
                     raise
-                receipts[email]["status"] = "Direct addition awaiting Groups.io approval"
             else:
                 if result.get("errors"):
                     raise GroupsError("member_update_failed", "Groups.io reported a failed membership addition or invitation. Review it in Groups.io before retrying.")
@@ -306,7 +311,7 @@ def synchronize(args):
     remaining = build_plan(group, key, roster, user_id)
     return {"status": "synchronized" if not any(remaining[c] for c in ("add", "invite", "remove", "pending")) else "changes_pending",
             "groupName": plan["groupName"], "groupMemberCount": len(members),
-            "added": sum(entry["email"] in members for entry in plan["add"]), "invited": len(plan["invite"]),
+            "added": sum(entry["email"] in members for entry in plan["add"]), "invitationsSubmitted": len(plan["invite"]),
             "removed": len(plan["remove"]), "remaining": summary(remaining)}
 
 

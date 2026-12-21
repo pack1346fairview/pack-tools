@@ -97,6 +97,21 @@ class CommitteeSynchronizationTests(unittest.TestCase):
             repeated = groups.build_plan(self.group, self.key, self.roster, 1)
             self.assertEqual(groups.summary(repeated), {"add": 0, "invite": 0, "remove": 0, "retain": 2, "pending": 0, "skip": 1})
 
+    def test_provider_review_does_not_abort_remaining_invitations(self):
+        self.group["additionMode"] = "invite"
+        self.roster = {"dummy@placeholder.test": "Test Recipient", "second@placeholder.test": "Second Recipient",
+                       "retained@placeholder.test": "Retained Member", "former@placeholder.test": "Former Member"}
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(groups, "PENDING_PATH", Path(directory) / "pending.json"), \
+                patch.object(groups, "list_members", side_effect=self.list_members), \
+                patch.object(groups, "api_request", side_effect=groups.GroupsError("pending_invites", "Review required")) as request:
+            plan = groups.build_plan(self.group, self.key, self.roster, 1)
+            groups.apply_plan(plan, self.key, 1)
+            self.assertEqual(request.call_count, 2)
+            repeated = groups.build_plan(self.group, self.key, self.roster, 1)
+            self.assertEqual(repeated["invite"], [])
+            self.assertEqual([entry["reason"] for entry in repeated["pending"]], ["Invitation awaiting Groups.io approval"] * 2)
+
     def test_stale_plan_requires_fresh_approval(self):
         args = Namespace(sync_command="apply", roster=Path("unused.csv"), approve="stale")
         with patch.object(groups, "load_api_key", return_value=self.key), \
