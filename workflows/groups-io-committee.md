@@ -4,4 +4,6 @@ Follow the [Groups.io setup and synchronization guide](../docs/groups-io-setup.m
 
 Run `sync preview` with a private Markdown report destination. Read back the configured group address, the counts for all six categories and any proposed membership additions or removals. Link the itemized report for review. For a basic or trial group, explain that invitations require acceptance and do not immediately establish membership. Check existing outstanding invitations in the Groups.io UI when the local invitation history is unavailable. Keep all member data outside committed files.
 
+Before applying a large invitation batch, read the [Groups.io FAQ on invitation limits](../docs/groups-io-faq.md#how-many-invitations-can-we-send-at-once). Account for invitations already sent in the previous 24 hours and explain that completing synchronization may take multiple days. Follow the FAQ when a request fails or is held for review.
+
 Obtain explicit human approval of that particular preview and any membership notices or invitations. Run `sync apply` with the same roster and the approved plan ID. If the plan changes, obtain approval of the new preview. Report verified membership and any pending acceptances or unresolved requests separately. Do not remove group owners or the account used for synchronization.

@@ -99,4 +99,6 @@ The script recalculates the plan before any updates and requires a fresh approva
 
 Groups.io may hold invitation requests for its own review before delivering email. The script records these as awaiting Groups.io approval, so a submitted invitation may still be undelivered. Check the group's Invitations screen for its status.
 
+Large invitation batches can hit the service's 20-invitation review threshold in a 24-hour period. See the [Groups.io FAQ](groups-io-faq.md#how-many-invitations-can-we-send-at-once) for how to verify partial results and continue on a later day.
+
 The local ignored `.groups-io-pending.json` file records submitted or uncertain addition requests so rerunning from the same checkout does not automatically resend an invitation. Check Groups.io's Admin > Membership > Invitations screen to confirm outstanding invitations, particularly when using a different checkout. Cancel outdated invitations or handle declined and expired invitations there. If a local record is no longer current after reviewing the Invitations screen, remove the corresponding entry from the ignored pending file before preparing a new preview. Keep membership CSVs, reports and this local state out of Git. Group owners and the account used to synchronize are protected from automatic removal.
